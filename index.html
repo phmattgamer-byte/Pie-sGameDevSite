@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Wyrielle 💖</title>
+
+<style>
+body{
+    margin:0;
+    background:black;
+    color:white;
+    font-family:Segoe UI, sans-serif;
+    text-align:center;
+    overflow-x:hidden;
+}
+
+/* Picture */
+#photo{
+    width:100%;
+    max-height:50vh;
+    object-fit:cover;
+    transition:opacity 1.5s ease;
+}
+
+/* Lyrics */
+#lyrics{
+    margin:15px;
+    font-size:1.3em;
+    min-height:60px;
+    text-shadow:0 0 10px white;
+}
+
+/* Button grid */
+#controls{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    width:90%;
+    margin:20px auto;
+}
+
+button{
+    padding:14px;
+    border:none;
+    border-radius:25px;
+    background:white;
+    color:#ff2f86;
+    font-size:1em;
+    cursor:pointer;
+    transition:0.2s;
+}
+button:active{ transform:scale(0.95); }
+
+/* Floating Message */
+#popup{
+    position:fixed;
+    bottom:20%;
+    left:50%;
+    transform:translateX(-50%);
+    background:rgba(0,0,0,0.85);
+    padding:20px;
+    border-radius:20px;
+    width:80%;
+    font-size:1.2em;
+    display:none;
+    animation:fadeIn 1s ease;
+    box-shadow:0 0 25px #ff4dc4;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translate(-50%,20px);}
+    to{opacity:1; transform:translate(-50%,0);}
+}
+</style>
+</head>
+<body>
+
+<!-- Start Button -->
+<button id="startButton" onclick="startExperience()"
+style="margin-top:20px;padding:15px 30px;font-size:18px;border:none;border-radius:30px;background:#ff2f86;color:white;">
+Start 💖
+</button>
+
+<!-- Photo -->
+<img id="photo" src="picture1.jpeg">
+
+<!-- Lyrics -->
+<div id="lyrics">Waiting for the music to start... 💖</div>
+
+<!-- Buttons -->
+<div id="controls">
+    <button onclick="showMessage('Happy Valentine’s Day, love! 💟 You make every day brighter just by being you. I’m so grateful for your love, your smile, and all the little things that make you amazing. I love you more than words can say.')">Message 1</button>
+    <button onclick="showMessage('Babe, you’re my favorite part of every day. 💟 Your laughter, your hugs, and your heart make my world better. I can’t imagine life without you. Happy Valentine’s Day!')">Message 2</button>
+    <button onclick="showMessage('Happy Valentine’s Day, my love! 💟 Thank you for being my safe place, my joy, and my inspiration. Every moment with you is a treasure, and I love you endlessly.')">Message 3</button>
+    <button onclick="showMessage('To the love of my life💟 Being with you is my happiest adventure. I’m so lucky to have you, and I promise to keep loving you more each day. Happy Valentine’s Day!')">Message 4</button>
+</div>
+
+<!-- Popup Message -->
+<div id="popup"></div>
+
+<!-- Audio -->
+<audio id="audio" src="anthem.mp3"></audio>
+
+<script>
+// DOM Elements
+const audio = document.getElementById("audio");
+const lyricsDiv = document.getElementById("lyrics");
+const startButton = document.getElementById("startButton");
+const photo = document.getElementById("photo");
+const popup = document.getElementById("popup");
+
+// State
+let currentLyricIndex = 0;
+let currentPictureIndex = 0;
+
+// Lyrics Array
+const lyrics = [
+{time:0.00, text:"One, two, three, four"},
+{time:3.39, text:"So you're on the prowl, wondering whether she left already or not"},
+{time:10.96, text:"Leather jacket, collar popped like antenna, never knowing when to stop"},
+{time:18.78, text:"Sunglasses indoors, par for the course"},
+{time:23.06, text:"Lights in the floors and sweat on the walls"},
+{time:29.18, text:"Cages and poles"},
+{time:35.39, text:"Call off the search for your soul or put it on hold again"},
+{time:41.45, text:"She's having a sly indoor smoke"},
+{time:44.72, text:"She calls the folks who run this her oldest friends"},
+{time:49.93, text:"Sipping her drink and laughing at imaginary jokes as all the signals are sent"},
+{time:58.19, text:"Her eyes invite you to approach"},
+{time:61.41, text:"And it seems as though those lumps in your throat"},
+{time:65.46, text:"That you just swallowed have got you going"},
+{time:70.69, text:"Come on, come on, come on"},
+{time:74.98, text:"Come on, come on, come on"},
+{time:78.00, text:"Number one party anthem"},
+{time:86.78, text:"She's a certified mind blower, knowing full well that I don't"},
+{time:94.52, text:"May suggest there's somewhere from which I might know her"},
+{time:98.66, text:"Just to get the ball to roll"},
+{time:102.40, text:"Drunken monologues, confused because"},
+{time:106.37, text:"It's not like I'm falling in love"},
+{time:109.07, text:"I just want you to do me no good"},
+{time:114.50, text:"And you look like you could"},
+{time:120.87, text:"Come on, come on, come on"},
+{time:125.06, text:"Come on, come on, come on"},
+{time:128.04, text:"Number one party anthem"},
+{time:133.39, text:"Come on, come on, come on"},
+{time:137.60, text:"Before the moment's gone"},
+{time:140.77, text:"Number one party anthem"},
+{time:145.94, text:"Yeah, yeah"},
+{time:149.03, text:"The look of love"},
+{time:151.04, text:"The rush of blood"},
+{time:153.18, text:'The "She\'s with me"s'},
+{time:155.00, text:"The Gallic shrug"},
+{time:157.35, text:"The shutterbugs"},
+{time:159.44, text:"The Camera+"},
+{time:161.50, text:"The black-and-white and the colour dodge"},
+{time:165.71, text:"The good time girls"},
+{time:167.76, text:"The cubicles"},
+{time:169.95, text:"The house of fun"},
+{time:171.66, text:"The number one party anthem, oh"},
+{time:195.93, text:"Come on, come on, come on"},
+{time:200.26, text:"Come on, come on, come on"},
+{time:204.30, text:"Come on, come on, come on"},
+{time:208.58, text:"Come on, come on, come on"},
+{time:212.76, text:"Before the moment's gone"},
+{time:215.89, text:"Number one party anthem"},
+{time:220.05, text:"Number one party anthem"},
+{time:224.21, text:"Number one party anthem"},
+{time:229.34, text:"Yeah, yeah"},
+{time:231.09, text:"I LOVE YOU BABEE 💟"}
+];
+
+// Pictures Array with Timing
+const pictureTimeline = [
+{time:0.00, src:"picture1.jpeg"},
+{time:35.39, src:"picture2.jpeg"},
+{time:58.19, src:"picture3.jpeg"},
+{time:78.00, src:"picture4.jpeg"},
+{time:86.78, src:"picture5.jpeg"},
+{time:114.50, src:"picture6.jpeg"},
+{time:120.87, src:"picture7.jpeg"},
+{time:137.60, src:"picture8.jpeg"},
+{time:145.94, src:"picture9.jpeg"},
+{time:149.03, src:"picture10.jpeg"},
+{time:151.04, src:"picture11.jpeg"},
+{time:153.18, src:"picture12.jpeg"},
+{time:155.00, src:"picture13.jpeg"},
+{time:157.35, src:"picture14.jpeg"},
+{time:159.44, src:"picture15.jpeg"},
+{time:161.50, src:"picture16.jpeg"},
+{time:171.66, src:"picture17.jpeg"},
+{time:195.93, src:"picture18.jpeg"},
+{time:200.26, src:"picture19.jpeg"},
+{time:204.30, src:"picture20.jpeg"},
+{time:208.58, src:"picture21.jpeg"},
+{time:212.76, src:"picture22.jpeg"},
+{time:215.89, src:"picture23.jpeg"},
+{time:229.34, src:"picture24.jpeg"},
+{time:231.09, src:"picture25.jpeg"}
+];
+
+// Start button
+function startExperience(){
+    startButton.style.display = "none";
+    audio.play();
+}
+
+// Show floating message
+function showMessage(message){
+    popup.textContent = message;
+    popup.style.display = "block";
+    setTimeout(() => {
+        popup.style.display = "none";
+    }, 8000);
+}
+
+// Reset indices when audio starts
+audio.addEventListener("play", () => {
+    currentLyricIndex = 0;
+    currentPictureIndex = 0;
+});
+
+// Update lyrics and pictures
+audio.addEventListener("timeupdate", () => {
+    // Lyrics
+    if (currentLyricIndex < lyrics.length && audio.currentTime >= lyrics[currentLyricIndex].time) {
+        lyricsDiv.textContent = lyrics[currentLyricIndex].text;
+        currentLyricIndex++;
+    }
+
+    // Pictures
+    if (currentPictureIndex < pictureTimeline.length && audio.currentTime >= pictureTimeline[currentPictureIndex].time) {
+        photo.style.opacity = 0;
+        setTimeout(() => {
+            photo.src = pictureTimeline[currentPictureIndex].src;
+            photo.style.opacity = 1;
+        }, 500);
+        currentPictureIndex++;
+    }
+});
+</script>
+
+</body>
+</html>
